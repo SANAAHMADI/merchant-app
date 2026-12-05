@@ -53,6 +53,6 @@ public class Registration {
                 '}';
     }
 
-    public void setStatus() {
+    public void setStatus(Status destinationStatus) {
     }
 }

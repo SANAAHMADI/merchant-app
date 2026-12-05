@@ -59,7 +59,7 @@ public class ActivationServiceImpl implements ActivationService {
             return;
         }
 
-        activation.setStatus();
+        activation.setStatus(destinationStatus);
 
         activationDataSource.update(activation);
 
@@ -78,10 +78,14 @@ public class ActivationServiceImpl implements ActivationService {
         List<Activation> activations =
                 activationDataSource.findAll();
 
-        boolean exists = activations.stream()
-                .anyMatch(activation ->
-                        activation.getId().equals(activationId)
-                );
+        boolean exists = false;
+
+        for (Activation activation : activations) {
+            if (activation.getId().equals(activationId)) {
+                exists = true;
+                break;
+            }
+        }
 
         if (!exists) {
             System.out.println("Activation not found!");

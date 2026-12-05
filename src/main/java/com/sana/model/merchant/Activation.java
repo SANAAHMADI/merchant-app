@@ -54,6 +54,6 @@ public class Activation {
                 '}';
     }
 
-    public void setStatus() {
+    public void setStatus(Status destinationStatus) {
     }
 }

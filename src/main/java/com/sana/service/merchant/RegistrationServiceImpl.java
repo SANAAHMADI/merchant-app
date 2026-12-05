@@ -50,7 +50,6 @@ public class RegistrationServiceImpl implements RegistrationService{
         Registration registration = null;
 
         for (Registration item : registrations) {
-
             if (item.getId().equals(registrationId)) {
                 registration = item;
                 break;
@@ -62,7 +61,7 @@ public class RegistrationServiceImpl implements RegistrationService{
             return;
         }
 
-        registration.setStatus();
+        registration.setStatus(destinationStatus);
 
         registrationDataSource.update(registration);
 
@@ -80,10 +79,14 @@ public class RegistrationServiceImpl implements RegistrationService{
         List<Registration> registrations =
                 registrationDataSource.findAll();
 
-        boolean exists = registrations.stream()
-                .anyMatch(registration ->
-                        registration.getId().equals(registrationId)
-                );
+        boolean exists = false;
+
+        for (Registration registration : registrations) {
+            if (registration.getId().equals(registrationId)) {
+                exists = true;
+                break;
+            }
+        }
 
         if (!exists) {
             System.out.println("Registration not found!");
