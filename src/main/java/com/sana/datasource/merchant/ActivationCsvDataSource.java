@@ -19,7 +19,6 @@ public class ActivationCsvDataSource implements ActivationDataSource{
 
     private static final String FILE_PATH = "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/src/main/java/com/sana/data/merchant/activations.csv";
     private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
-    private static final int HEADERS_SIZE = HEADERS.length;
 
     @Override
     public void save(Activation activation) {
@@ -66,10 +65,10 @@ public class ActivationCsvDataSource implements ActivationDataSource{
                 }
 
                 writer.writeNext(new String[]{
-                        String.valueOf(activation.getId()),
+                        activation.getId().toString(),
                         activation.getMerchantName(),
                         activation.getOwnerName(),
-                        String.valueOf(Status.APPROVED)
+                        String.valueOf(activation.getStatus())
                 });
             }
 
@@ -91,9 +90,6 @@ public class ActivationCsvDataSource implements ActivationDataSource{
             reader.readNext();
             String[] line;
             while ((line = reader.readNext()) != null) {
-                if (line.length < HEADERS_SIZE) {
-                    continue;
-                }
                 Long id = Long.parseLong(line[0].trim());
                 String merchantName = line[1].trim();
                 String ownerName = line[2].trim();
