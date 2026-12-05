@@ -1,31 +1,93 @@
 package com.sana.service.merchant;
 
-import java.util.Scanner;
+import com.sana.datasource.RegistrationDataSource;
+import com.sana.enums.Status;
+import com.sana.exception.mechant.GeneralExceptionHandler;
+import com.sana.model.merchant.Registration;
+
+import java.util.List;
 
 public class RegistrationServiceImpl implements RegistrationService{
-    @Override
-    public void registerMerchant() {
 
-        Scanner scanner = new Scanner(System.in);
+    private final RegistrationDataSource registrationDataSource;
+    private final GeneralExceptionHandler registrationValidator;
 
-        System.out.println("===== Merchant Registration =====");
-
-        System.out.print("Enter Merchant Name: ");
-        String merchantName = scanner.nextLine();
-
-        System.out.print("Enter Owner Name: ");
-        String ownerName = scanner.nextLine();
-
-        System.out.println("Merchant registered successfully!");
+    public RegistrationServiceImpl(
+            RegistrationDataSource registrationDataSource,
+            GeneralExceptionHandler registrationValidator
+    ) {
+        this.registrationDataSource = registrationDataSource;
+        this.registrationValidator = registrationValidator;
     }
 
     @Override
-    public void changeStatus() {
+    public void registerMerchant(String merchantName, String ownerName) {
+
+        registrationValidator.validate(merchantName, ownerName);
+
+        Long registrationId = System.currentTimeMillis();
+
+        Registration registration = new Registration(
+                registrationId,
+                merchantName,
+                ownerName,
+                Status.PENDING
+        );
+
+        registrationDataSource.save(registration);
 
     }
 
     @Override
-    public void viewMerchantRegistrationList() {
+    public void changeStatus(Long registrationId, Status destinationStatus) {
+        List<Registration> registrations =
+                registrationDataSource.findAll();
 
+        Registration registration = null;
+
+        for (Registration item : registrations) {
+
+            if (item.getId().equals(registrationId)) {
+                registration = item;
+                break;
+            }
+        }
+
+        if (registration == null) {
+            System.out.println("Registration not found!");
+            return;
+        }
+
+        registration.setStatus();
+
+        registrationDataSource.update(registration);
+
+        System.out.println("Registration status changed to: " + destinationStatus);
+    }
+
+    @Override
+    public List<Registration> viewRegistrationList() {
+        return registrationDataSource.findAll();
+    }
+
+    @Override
+    public void deleteRegistration(Long registrationId) {
+
+        List<Registration> registrations =
+                registrationDataSource.findAll();
+
+        boolean exists = registrations.stream()
+                .anyMatch(registration ->
+                        registration.getId().equals(registrationId)
+                );
+
+        if (!exists) {
+            System.out.println("Registration not found!");
+            return;
+        }
+
+        registrationDataSource.deleteById(registrationId);
+
+        System.out.println("Registration deleted successfully!");
     }
 }

@@ -1,8 +1,16 @@
 package com.sana.datasource;
 
+import com.sana.model.merchant.Registration;
+
+import java.util.List;
+
 public interface RegistrationDataSource {
-    void insertRecord();
-    void updateRecord();
-    void readRecord();
-    void deleteRecord();
+
+    void save(Registration registration);
+
+    void update(Registration updatedRegistration);
+
+    List<Registration> findAll();
+
+    void deleteById(Long registrationId);
 }
