@@ -1,7 +1,7 @@
 package com.sana.service.merchant;
 
-import com.sana.datasource.RegistrationDataSource;
-import com.sana.enums.Status;
+import com.sana.datasource.merchant.RegistrationDataSource;
+import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.model.merchant.Registration;
 
@@ -11,21 +11,25 @@ public class RegistrationServiceImpl implements RegistrationService{
 
     private final RegistrationDataSource registrationDataSource;
     private final GeneralExceptionHandler registrationValidator;
+    private final RandomGenerator randomGenerator;
 
     public RegistrationServiceImpl(
             RegistrationDataSource registrationDataSource,
-            GeneralExceptionHandler registrationValidator
+            GeneralExceptionHandler registrationValidator,
+            RandomGenerator randomIdGenerator
     ) {
         this.registrationDataSource = registrationDataSource;
         this.registrationValidator = registrationValidator;
+        this.randomGenerator = randomIdGenerator;
     }
 
+    
     @Override
     public void registerMerchant(String merchantName, String ownerName) {
 
         registrationValidator.validate(merchantName, ownerName);
 
-        Long registrationId = System.currentTimeMillis();
+        Long registrationId = (long) randomGenerator.nextInt();
 
         Registration registration = new Registration(
                 registrationId,

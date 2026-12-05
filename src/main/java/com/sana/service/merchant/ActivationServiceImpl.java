@@ -1,7 +1,7 @@
 package com.sana.service.merchant;
 
-import com.sana.datasource.ActivationDataSource;
-import com.sana.enums.Status;
+import com.sana.datasource.merchant.ActivationDataSource;
+import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.model.merchant.Activation;
 
@@ -11,22 +11,23 @@ public class ActivationServiceImpl implements ActivationService {
 
     private final ActivationDataSource activationDataSource;
     private final GeneralExceptionHandler generalValidator;
+    private final RandomGenerator randomGenerator;
 
     public ActivationServiceImpl(
             ActivationDataSource activationDataSource,
-            GeneralExceptionHandler activationValidator
-    ) {
+            GeneralExceptionHandler activationValidator,
+            RandomGenerator randomIdGenerator) {
         this.activationDataSource = activationDataSource;
         this.generalValidator = activationValidator;
+        this.randomGenerator = randomIdGenerator;
     }
-
 
     @Override
     public void createActivationForMerchant(String merchantName, String ownerName) {
 
         generalValidator.validate(merchantName, ownerName);
 
-        Long activationId = System.currentTimeMillis();
+        Long activationId = (long) randomGenerator.nextInt();
 
         Activation activation = new Activation(
                 activationId,

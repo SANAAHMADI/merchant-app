@@ -1,6 +1,6 @@
 package com.sana.service.merchant;
 
-import com.sana.enums.Status;
+import com.sana.enums.merchant.Status;
 import com.sana.model.merchant.Activation;
 
 import java.util.List;

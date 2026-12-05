@@ -1,6 +1,6 @@
 package com.sana.model.merchant;
 
-import com.sana.enums.Status;
+import com.sana.enums.merchant.Status;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

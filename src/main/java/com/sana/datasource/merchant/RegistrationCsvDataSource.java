@@ -1,8 +1,8 @@
-package com.sana.datasource;
+package com.sana.datasource.merchant;
 
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvValidationException;
-import com.sana.enums.Status;
+import com.sana.enums.merchant.Status;
 import com.sana.model.merchant.Registration;
 
 import java.io.FileReader;
@@ -18,7 +18,7 @@ import com.opencsv.CSVWriter;
 
 public class RegistrationCsvDataSource implements RegistrationDataSource{
 
-    private static final String FILE_PATH = "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/src/main/java/com/sana/data/registrations.csv";
+    private static final String FILE_PATH = "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/src/main/java/com/sana/data/merchant/registrations.csv";
     private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
     private static final int HEADERS_SIZE = HEADERS.length;
 

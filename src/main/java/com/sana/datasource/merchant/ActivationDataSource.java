@@ -1,4 +1,4 @@
-package com.sana.datasource;
+package com.sana.datasource.merchant;
 
 import com.sana.model.merchant.Activation;
 
