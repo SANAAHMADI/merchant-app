@@ -1,24 +1,45 @@
 package com.sana.service.merchant;
 
+import com.sana.dto.ActivationRequestDto;
+import com.sana.dto.RegistrationRequestDto;
 import com.sana.enums.merchant.Status;
+import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.model.merchant.Activation;
 import com.sana.model.merchant.Registration;
+import com.sana.util.ScannerUtil;
 
 import java.util.List;
-import java.util.Scanner;
 
 public class MerchantMenu {
 
     private final RegistrationService registrationService;
     private final ActivationService activationService;
+    private final GeneralExceptionHandler generalValidator;
 
-    public MerchantMenu(RegistrationService registrationService, ActivationService activationService) {
+    public MerchantMenu(RegistrationService registrationService, ActivationService activationService, GeneralExceptionHandler generalValidator) {
         this.registrationService = registrationService;
         this.activationService = activationService;
+        this.generalValidator = generalValidator;
+    }
+
+    private String readValidName(String fieldName) {
+
+        while (true) {
+            System.out.print("Enter " + fieldName + ": ");
+            String name = ScannerUtil.readString();
+
+            try {
+                generalValidator.validateName(name, fieldName);
+                return name;
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
     }
 
     public void displayMenu() {
-        Scanner scanner = new Scanner(System.in);
+
         boolean running = true;
 
         while (running) {
@@ -34,24 +55,30 @@ public class MerchantMenu {
             System.out.println("9. Quit");
             System.out.print("Enter your choice: ");
 
-            if (!scanner.hasNextInt()) {
-                System.out.println("Please enter a valid number!");
-                scanner.next();
+            int choice;
+
+            try {
+                choice = generalValidator.validateInteger(
+                        ScannerUtil.readString(),
+                        "Menu choice"
+                );
+
+                generalValidator.validateRange(choice, 1, 9, "menu choice");
+
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
                 continue;
             }
 
-            int choice = scanner.nextInt();
-            scanner.nextLine();
-
             switch (choice) {
-                case 1 -> handleRegisterMerchant(scanner);
-                case 2 -> handleActivateMerchant(scanner);
+                case 1 -> handleRegisterMerchant();
+                case 2 -> handleActivateMerchant();
                 case 3 -> handleViewRegistrationList();
                 case 4 -> handleViewActivationList();
-                case 5 -> handleChangeRegistrationStatus(scanner);
-                case 6 -> handleChangeActivationStatus(scanner);
-                case 7 -> handleDeleteRegistration(scanner);
-                case 8 -> handleDeleteActivation(scanner);
+                case 5 -> handleChangeRegistrationStatus();
+                case 6 -> handleChangeActivationStatus();
+                case 7 -> handleDeleteRegistration();
+                case 8 -> handleDeleteActivation();
                 case 9 -> {
                     System.out.println("Quitting...");
                     running = false;
@@ -61,39 +88,49 @@ public class MerchantMenu {
         }
     }
 
-    private void handleRegisterMerchant(Scanner scanner) {
-        System.out.print("Enter merchant name: ");
-        String merchantName = scanner.nextLine().trim();
+    private void handleRegisterMerchant() {
 
-        System.out.print("Enter owner name: ");
-        String ownerName = scanner.nextLine().trim();
+        String merchantName = readValidName("Merchant name");
+        String ownerName = readValidName("Owner name");
 
-        registrationService.registerMerchant(merchantName, ownerName);
-        System.out.println("Merchant registration request submitted.");
+        RegistrationRequestDto request =
+                new RegistrationRequestDto(merchantName, ownerName);
+
+        registrationService.registerMerchant(request);
+
+        System.out.println("Merchant registered successfully!");
     }
 
-    private void handleActivateMerchant(Scanner scanner) {
-        System.out.print("Enter merchant name: ");
-        String merchantName = scanner.nextLine().trim();
+    private void handleActivateMerchant() {
+        String merchantName = readValidName("Merchant name");
+        String ownerName = readValidName("Owner name");
 
-        System.out.print("Enter owner name: ");
-        String ownerName = scanner.nextLine().trim();
+        ActivationRequestDto request =
+                new ActivationRequestDto(merchantName, ownerName);
 
-        activationService.createActivationForMerchant(merchantName, ownerName);
+        activationService.createActivationForMerchant(request);
         System.out.println("Merchant activation created.");
     }
 
-    private void handleChangeRegistrationStatus(Scanner scanner) {
+    private void handleChangeRegistrationStatus() {
         System.out.print("Enter registration ID: ");
 
         try {
-            Long registrationId = Long.parseLong(scanner.nextLine().trim());
+            Long registrationId = generalValidator.validateLong(
+                    ScannerUtil.readString(),
+                    "Registration ID"
+            );
 
             System.out.println("Select destination status:");
             System.out.println("1. PENDING");
             System.out.println("2. APPROVED");
 
-            int choice = Integer.parseInt(scanner.nextLine().trim());
+            int choice = generalValidator.validateInteger(
+                    ScannerUtil.readString(),
+                    "Status choice"
+            );
+
+            generalValidator.validateRange(choice, 1, 2, "status choice");
 
             Status destinationStatus = switch (choice) {
                 case 1 -> Status.PENDING;
@@ -103,66 +140,77 @@ public class MerchantMenu {
 
             registrationService.changeStatus(registrationId, destinationStatus);
 
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid input! Please enter a valid number.");
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    private void handleChangeActivationStatus(Scanner scanner) {
+    private void handleChangeActivationStatus() {
         System.out.print("Enter activation ID: ");
 
         try {
-            Long activationId = Long.parseLong(scanner.nextLine().trim());
+            Long activationId = generalValidator.validateLong(
+                    ScannerUtil.readString(),
+                    "Activation ID"
+            );
 
             System.out.println("Select destination status:");
             System.out.println("1. PENDING");
             System.out.println("2. APPROVED");
 
-            int choice = Integer.parseInt(scanner.nextLine().trim());
+            int choice = generalValidator.validateInteger(
+                    ScannerUtil.readString(),
+                    "Status choice"
+            );
+
+            generalValidator.validateRange(
+                    choice, 1, 2, "status choice"
+            );
 
             Status destinationStatus = switch (choice) {
                 case 1 -> Status.PENDING;
                 case 2 -> Status.APPROVED;
-                default -> throw new IllegalArgumentException("Invalid status choice!");
+                default -> throw new IllegalStateException("Invalid status choice!");
             };
 
             activationService.changeStatus(activationId, destinationStatus);
 
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid input! Please enter a valid number.");
         } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Error: " + e.getMessage());
         }
     }
 
-    private void handleDeleteActivation(Scanner scanner) {
+    private void handleDeleteActivation() {
 
         System.out.println("Enter Activation ID:");
 
         try {
-            Long activationId = Long.parseLong(scanner.nextLine().trim());
+            Long activationId = generalValidator.validateLong(
+                    ScannerUtil.readString(),
+                    "Activation ID"
+            );
 
             activationService.deleteActivation(activationId);
 
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid ID! Please enter a valid number.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
 
     }
 
-    private void handleDeleteRegistration(Scanner scanner) {
-
+    private void handleDeleteRegistration() {
         System.out.println("Enter Registration ID:");
 
         try {
-            Long registrationId = Long.parseLong(scanner.nextLine().trim());
+            Long registrationId = generalValidator.validateLong(
+                    ScannerUtil.readString(),
+                    "Registration ID"
+            );
 
             registrationService.deleteRegistration(registrationId);
 
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid ID! Please enter a valid number.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
         }
     }
 

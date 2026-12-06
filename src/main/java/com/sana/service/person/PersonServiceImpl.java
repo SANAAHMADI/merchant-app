@@ -1,5 +1,6 @@
 package com.sana.service.person;
 import com.sana.model.person.Person;
+import com.sana.util.ScannerUtil;
 
 import java.util.*;
 
@@ -14,14 +15,6 @@ public class PersonServiceImpl implements PersonService {
         }
     }
 
-    public Integer fetchInt (){
-        return scanner.nextInt();
-    }
-
-    public String fetchString (){
-        return scanner.next();
-    }
-
     @Override
     public void captureName() {
 
@@ -29,7 +22,7 @@ public class PersonServiceImpl implements PersonService {
             System.out.print("Enter name " + (i + 1) + ": ");
 
             Person person = personList.get(i);
-            person.captureName(fetchString());
+            person.captureName(ScannerUtil.readString());
         }
     }
 
@@ -40,7 +33,7 @@ public class PersonServiceImpl implements PersonService {
             System.out.print("Enter age " + (i + 1) + ": ");
 
             Person person = personList.get(i);
-            person.captureAge(fetchInt());
+            person.captureAge(ScannerUtil.readInteger());
         }
     }
 
@@ -52,7 +45,7 @@ public class PersonServiceImpl implements PersonService {
         int index = 1;
         for (Person person : personList) {
             System.out.print("Person " + index + ": ");
-            System.out.println(person.fetchInfo());
+            System.out.println(person.toString());
 
             index++;
         }

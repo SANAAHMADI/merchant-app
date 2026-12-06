@@ -1,10 +1,20 @@
 package com.sana.service.fibonacci;
 
+import com.sana.exception.fibonacci.FibonacciExceptionHandler;
+
 import java.util.Arrays;
 
 public class FibonacciArrayService implements FibonacciService {
 
+    private final FibonacciExceptionHandler exceptionHandler;
+
+    public FibonacciArrayService(FibonacciExceptionHandler exceptionHandler) {
+        this.exceptionHandler = exceptionHandler;
+    }
+
     public int[] fibonacciArray(int n) {
+
+        exceptionHandler.validateInput(n);
 
         int[] fibArrayNum = new int[n];
 

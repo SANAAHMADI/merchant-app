@@ -1,6 +1,7 @@
 package com.sana.service.merchant;
 
 import com.sana.datasource.merchant.RegistrationDataSource;
+import com.sana.dto.RegistrationRequestDto;
 import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.model.merchant.Registration;
@@ -10,36 +11,35 @@ import java.util.List;
 public class RegistrationServiceImpl implements RegistrationService{
 
     private final RegistrationDataSource registrationDataSource;
-    private final GeneralExceptionHandler registrationValidator;
-    private final RandomGenerator randomGenerator;
+    private final GeneralExceptionHandler generalValidator;
+    private final CsvIdGenerator idGenerator;
 
     public RegistrationServiceImpl(
             RegistrationDataSource registrationDataSource,
             GeneralExceptionHandler registrationValidator,
-            RandomGenerator randomIdGenerator
+            CsvIdGenerator idGenerator
     ) {
         this.registrationDataSource = registrationDataSource;
-        this.registrationValidator = registrationValidator;
-        this.randomGenerator = randomIdGenerator;
+        this.generalValidator = registrationValidator;
+        this.idGenerator = idGenerator;
     }
 
     
     @Override
-    public void registerMerchant(String merchantName, String ownerName) {
+    public void registerMerchant(RegistrationRequestDto request) {
 
-        registrationValidator.validate(merchantName, ownerName);
+        generalValidator.validateName(request.getMerchantName(), request.getOwnerName());
 
-        Long registrationId = (long) randomGenerator.nextInt();
+        Long registrationId = idGenerator.nextId();
 
         Registration registration = new Registration(
                 registrationId,
-                merchantName,
-                ownerName,
+                request.getMerchantName(),
+                request.getOwnerName(),
                 Status.PENDING
         );
 
         registrationDataSource.save(registration);
-
     }
 
     @Override

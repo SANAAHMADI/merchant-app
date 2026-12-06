@@ -55,5 +55,6 @@ public class Activation {
     }
 
     public void setStatus(Status destinationStatus) {
+        this.status = destinationStatus;
     }
 }

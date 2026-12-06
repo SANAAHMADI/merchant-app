@@ -1,30 +1,67 @@
 package com.sana.exception.mechant;
 
 public class GeneralExceptionHandler {
-    public void validate(String merchantName, String ownerName) {
 
-        if (merchantName == null || merchantName.isBlank()) {
-            throw new IllegalArgumentException("Merchant name cannot be empty");
+    public void validateName(String name, String fieldName) {
+
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be empty!"
+            );
         }
 
-        if (ownerName == null || ownerName.isBlank()) {
-            throw new IllegalArgumentException("Owner name cannot be empty");
+        if (name.trim().length() > 10) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot exceed 10 characters!"
+            );
         }
 
-        if (!merchantName.matches("[a-zA-Z\\s]+")) {
-            throw new IllegalArgumentException("Merchant name cannot contain numbers or special characters!");
+        if (!name.matches("[a-zA-Z ]+")) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot contain numbers or special characters!"
+            );
         }
+    }
 
-        if (!ownerName.matches("[a-zA-Z\\s]+")) {
-            throw new IllegalArgumentException("Owner name cannot contain numbers or special characters!");
+    public Long validateLong(String input, String fieldName) {
+
+        try {
+            long value = Long.parseLong(input.trim());
+
+            if (value <= 0) {
+                throw new IllegalArgumentException(
+                        fieldName + " must be greater than zero!"
+                );
+            }
+
+            return value;
+
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    fieldName + " must be a valid number!"
+            );
         }
+    }
 
-        if (merchantName.length() > 10) {
-            throw new IllegalArgumentException("Merchant name cannot exceed 10 characters!");
+    public int validateInteger(String input, String fieldName) {
+
+        try {
+            return Integer.parseInt(input.trim());
+
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    fieldName + " must be a valid number!"
+            );
         }
+    }
 
-        if (ownerName.length() > 10) {
-            throw new IllegalArgumentException("Owner name cannot exceed 10 characters!");
+    public void validateRange(int value, int min, int max, String fieldName) {
+
+        if (value < min || value > max) {
+            throw new IllegalArgumentException(
+                    "Invalid " + fieldName + "! Please choose between "
+                            + min + " and " + max + "."
+            );
         }
     }
 }

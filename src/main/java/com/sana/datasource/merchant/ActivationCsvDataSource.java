@@ -17,13 +17,18 @@ import java.util.List;
 
 public class ActivationCsvDataSource implements ActivationDataSource{
 
-    private static final String FILE_PATH = "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/src/main/java/com/sana/data/merchant/activations.csv";
+    private final String filePath;
+
+    public ActivationCsvDataSource(String filePath) {
+        this.filePath = filePath;
+    }
+
     private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
 
     @Override
     public void save(Activation activation) {
 
-        File file = new File(FILE_PATH);
+        File file = new File(filePath);
 
         if (activation == null) {
             return;
@@ -53,7 +58,7 @@ public class ActivationCsvDataSource implements ActivationDataSource{
         List<Activation> activations = findAll();
 
         try (CSVWriter writer = new CSVWriter(
-                new FileWriter(FILE_PATH, false)
+                new FileWriter(filePath, false)
         )) {
 
             writer.writeNext(HEADERS);
@@ -79,14 +84,14 @@ public class ActivationCsvDataSource implements ActivationDataSource{
 
     @Override
     public List<Activation> findAll() {
-        Path path = Path.of(FILE_PATH);
+        Path path = Path.of(filePath);
         if (!Files.exists(path)) {
             return List.of();
         }
 
         List<Activation> activations = new ArrayList<>();
 
-        try (CSVReader reader = new CSVReader(new FileReader(FILE_PATH))) {
+        try (CSVReader reader = new CSVReader(new FileReader(filePath))) {
             reader.readNext();
             String[] line;
             while ((line = reader.readNext()) != null) {
@@ -109,7 +114,7 @@ public class ActivationCsvDataSource implements ActivationDataSource{
         List<Activation> activations = findAll();
 
         try (CSVWriter writer = new CSVWriter(
-                new FileWriter(FILE_PATH, false)
+                new FileWriter(filePath, false)
         )) {
             writer.writeNext(HEADERS);
 

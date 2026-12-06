@@ -1,10 +1,21 @@
 package com.sana.service.fibonacci;
 
+import com.sana.exception.fibonacci.FibonacciExceptionHandler;
+
 import java.util.ArrayList;
+
 
 public class FibonacciArrayListService implements FibonacciService {
 
+    private final FibonacciExceptionHandler exceptionHandler;
+
+    public FibonacciArrayListService(FibonacciExceptionHandler exceptionHandler) {
+        this.exceptionHandler = exceptionHandler;
+    }
+
     public ArrayList<Integer> fibonacciArrayList(int n) {
+
+        exceptionHandler.validateInput(n);
 
         ArrayList<Integer> fibArrayListNum = new ArrayList<>();
 
@@ -29,7 +40,7 @@ public class FibonacciArrayListService implements FibonacciService {
         System.out.println("Array List Fibonacci Series:");
 
         ArrayList<Integer> arrayList = fibonacciArrayList(n);
-        System.out.println(arrayList);;
+        System.out.println(arrayList);
 
     }
 }

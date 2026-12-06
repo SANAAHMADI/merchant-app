@@ -1,5 +1,6 @@
 package com.sana.service.merchant;
 
+import com.sana.dto.ActivationRequestDto;
 import com.sana.enums.merchant.Status;
 import com.sana.model.merchant.Activation;
 
@@ -7,9 +8,9 @@ import java.util.List;
 
 public interface ActivationService {
 
-    void createActivationForMerchant(String merchantName, String ownerName);
+    void createActivationForMerchant(ActivationRequestDto requestDto);
 
-    void changeStatus(Long activationId6, Status destinationStatus);
+    void changeStatus(Long activationId, Status destinationStatus);
 
     List<Activation> viewActivationList();
 

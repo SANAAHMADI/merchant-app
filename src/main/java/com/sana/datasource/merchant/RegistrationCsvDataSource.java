@@ -18,13 +18,18 @@ import com.opencsv.CSVWriter;
 
 public class RegistrationCsvDataSource implements RegistrationDataSource{
 
-    private static final String FILE_PATH = "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/src/main/java/com/sana/data/merchant/registrations.csv";
+    private final String filePath;
+
+    public RegistrationCsvDataSource(String filePath) {
+        this.filePath = filePath;
+    }
+
     private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
 
     @Override
     public void save(Registration registration) {
 
-        File file = new File(FILE_PATH);
+        File file = new File(filePath);
 
         if (registration == null) {
             return;
@@ -54,7 +59,7 @@ public class RegistrationCsvDataSource implements RegistrationDataSource{
         List<Registration> registrations = findAll();
 
         try (CSVWriter writer = new CSVWriter(
-                new FileWriter(FILE_PATH, false)
+                new FileWriter(filePath, false)
         )) {
 
             writer.writeNext(HEADERS);
@@ -80,14 +85,14 @@ public class RegistrationCsvDataSource implements RegistrationDataSource{
 
     @Override
     public List<Registration> findAll() {
-        Path path = Path.of(FILE_PATH);
+        Path path = Path.of(filePath);
         if (!Files.exists(path)) {
             return List.of();
         }
 
         List<Registration> registrations = new ArrayList<>();
 
-        try (CSVReader reader = new CSVReader(new FileReader(FILE_PATH))) {
+        try (CSVReader reader = new CSVReader(new FileReader(filePath))) {
             reader.readNext();
             String[] line;
             while ((line = reader.readNext()) != null) {
@@ -110,7 +115,7 @@ public class RegistrationCsvDataSource implements RegistrationDataSource{
         List<Registration> registrations = findAll();
 
         try (CSVWriter writer = new CSVWriter(
-                new FileWriter(FILE_PATH, false)
+                new FileWriter(filePath, false)
         )) {
             writer.writeNext(HEADERS);
 

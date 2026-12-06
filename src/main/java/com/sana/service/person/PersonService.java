@@ -7,5 +7,4 @@ public interface PersonService {
     void captureAge();
 
     void printInfo();
-
 }

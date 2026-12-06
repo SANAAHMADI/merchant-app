@@ -1,8 +1,10 @@
 package com.sana.service.merchant;
 
 import com.sana.datasource.merchant.ActivationDataSource;
+
 import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
+import com.sana.dto.ActivationRequestDto;
 import com.sana.model.merchant.Activation;
 
 import java.util.List;
@@ -11,32 +13,32 @@ public class ActivationServiceImpl implements ActivationService {
 
     private final ActivationDataSource activationDataSource;
     private final GeneralExceptionHandler generalValidator;
-    private final RandomGenerator randomGenerator;
+    private final CsvIdGenerator idGenerator;
 
     public ActivationServiceImpl(
             ActivationDataSource activationDataSource,
             GeneralExceptionHandler activationValidator,
-            RandomGenerator randomIdGenerator) {
+            CsvIdGenerator idGenerator) {
         this.activationDataSource = activationDataSource;
         this.generalValidator = activationValidator;
-        this.randomGenerator = randomIdGenerator;
+        this.idGenerator = idGenerator;
     }
 
     @Override
-    public void createActivationForMerchant(String merchantName, String ownerName) {
+    public void createActivationForMerchant(ActivationRequestDto request) {
 
-        generalValidator.validate(merchantName, ownerName);
+            generalValidator.validateName(request.getMerchantName(), request.getOwnerName());
 
-        Long activationId = (long) randomGenerator.nextInt();
+            Long activationId = idGenerator.nextId();
 
-        Activation activation = new Activation(
-                activationId,
-                merchantName,
-                ownerName,
-                Status.PENDING
-        );
-        
-        activationDataSource.save(activation);
+            Activation activation = new Activation(
+                    activationId,
+                    request.getMerchantName(),
+                    request.getOwnerName(),
+                    Status.PENDING
+            );
+
+            activationDataSource.save(activation);
     }
 
     @Override

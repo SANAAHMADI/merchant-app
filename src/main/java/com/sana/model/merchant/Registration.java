@@ -18,7 +18,7 @@ public class Registration {
     private final String ownerName;
 
     @NotNull
-    private final Status status;
+    private Status status;
 
     public Registration(Long id, String merchantName, String ownerName, Status status) {
         this.id = id;
@@ -54,5 +54,6 @@ public class Registration {
     }
 
     public void setStatus(Status destinationStatus) {
+        this.status = destinationStatus;
     }
 }
