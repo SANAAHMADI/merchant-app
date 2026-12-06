@@ -2,10 +2,12 @@ package com.sana.service.merchant;
 
 import com.sana.datasource.merchant.ActivationDataSource;
 
+import com.sana.datasource.merchant.RegistrationDataSource;
 import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.dto.ActivationRequestDto;
 import com.sana.model.merchant.Activation;
+import com.sana.model.merchant.Registration;
 
 import java.util.List;
 
@@ -14,31 +16,64 @@ public class ActivationServiceImpl implements ActivationService {
     private final ActivationDataSource activationDataSource;
     private final GeneralExceptionHandler generalValidator;
     private final CsvIdGenerator idGenerator;
+    private final RegistrationDataSource registrationDataSource;
 
     public ActivationServiceImpl(
             ActivationDataSource activationDataSource,
             GeneralExceptionHandler activationValidator,
-            CsvIdGenerator idGenerator) {
+            CsvIdGenerator idGenerator, RegistrationDataSource registrationDataSource) {
         this.activationDataSource = activationDataSource;
         this.generalValidator = activationValidator;
         this.idGenerator = idGenerator;
+        this.registrationDataSource = registrationDataSource;
     }
 
     @Override
     public void createActivationForMerchant(ActivationRequestDto request) {
 
-            generalValidator.validateName(request.getMerchantName(), request.getOwnerName());
+        generalValidator.validateName(
+                request.getMerchantName(), "Merchant name"
+        );
 
-            Long activationId = idGenerator.nextId();
+        generalValidator.validateName(
+                request.getOwnerName(), "Owner name"
+        );
 
-            Activation activation = new Activation(
-                    activationId,
-                    request.getMerchantName(),
-                    request.getOwnerName(),
-                    Status.PENDING
+        List<Registration> registrations = registrationDataSource.findAll();
+
+        Registration registration = null;
+
+        for (Registration item : registrations) {
+
+            if (item.getMerchantName().equalsIgnoreCase(request.getMerchantName())
+                    && item.getOwnerName().equalsIgnoreCase(request.getOwnerName())) {
+
+                registration = item;
+                break;
+            }
+        }
+
+        if (registration == null) {
+            throw new IllegalArgumentException("Registration not found!");
+        }
+
+        if (registration.getStatus() != Status.APPROVED) {
+            throw new IllegalArgumentException(
+                    "Registration must be approved before activation!"
             );
+        }
 
-            activationDataSource.save(activation);
+        Long activationId = idGenerator.nextId();
+
+        Activation activation = new Activation(
+                activationId,
+                registration.getMerchantName(),
+                registration.getOwnerName(),
+                Status.PENDING
+        );
+
+        activationDataSource.save(activation);
+
     }
 
     @Override

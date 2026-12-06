@@ -108,8 +108,13 @@ public class MerchantMenu {
         ActivationRequestDto request =
                 new ActivationRequestDto(merchantName, ownerName);
 
-        activationService.createActivationForMerchant(request);
-        System.out.println("Merchant activation created.");
+        try {
+            activationService.createActivationForMerchant(request);
+            System.out.println("Merchant activation created successfully!");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private void handleChangeRegistrationStatus() {

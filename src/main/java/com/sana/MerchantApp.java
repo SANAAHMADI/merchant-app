@@ -22,9 +22,8 @@ public class MerchantApp {
                 new CsvIdGenerator(AppConfig.ACTIVATION_FILE);
 
         RegistrationDataSource registrationDataSource = new RegistrationCsvDataSource(AppConfig.REGISTRATION_FILE);
-        ActivationDataSource activationDataSource = new ActivationCsvDataSource(AppConfig.REGISTRATION_FILE);
+        ActivationDataSource activationDataSource = new ActivationCsvDataSource(AppConfig.ACTIVATION_FILE);
         GeneralExceptionHandler generalValidator = new GeneralExceptionHandler();
-
 
         RegistrationService registrationService = new RegistrationServiceImpl(
                 registrationDataSource,
@@ -34,7 +33,8 @@ public class MerchantApp {
         ActivationService activationService = new ActivationServiceImpl(
                 activationDataSource,
                 generalValidator,
-                activationIdGenerator
+                activationIdGenerator,
+                registrationDataSource
         );
 
         MerchantMenu menu = new MerchantMenu(registrationService, activationService, generalValidator);
