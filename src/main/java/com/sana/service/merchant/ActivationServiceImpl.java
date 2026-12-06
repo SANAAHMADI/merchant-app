@@ -96,6 +96,12 @@ public class ActivationServiceImpl implements ActivationService {
             return;
         }
 
+        if (activation.getStatus() == destinationStatus) {
+            throw new IllegalArgumentException(
+                    "Activation is already in " + destinationStatus + " status!"
+            );
+        }
+
         activation.setStatus(destinationStatus);
 
         activationDataSource.update(activation);
