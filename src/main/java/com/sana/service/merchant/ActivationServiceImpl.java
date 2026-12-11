@@ -5,9 +5,10 @@ import com.sana.datasource.merchant.ActivationDataSource;
 import com.sana.datasource.merchant.RegistrationDataSource;
 import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
-import com.sana.dto.ActivationRequestDto;
+import com.sana.dto.merchant.ActivationRequestDto;
 import com.sana.model.merchant.Activation;
 import com.sana.model.merchant.Registration;
+import com.sana.util.CsvIdGenerator;
 
 import java.util.List;
 

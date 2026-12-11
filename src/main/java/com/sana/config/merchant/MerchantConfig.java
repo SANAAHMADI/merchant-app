@@ -1,6 +1,6 @@
-package com.sana.config;
+package com.sana.config.merchant;
 
-public class AppConfig {
+public class MerchantConfig {
 
     public static final String DATA_PATH =
             "C:/Users/Snapp pay/Documents/Merchant_Registration_Activation/data/";

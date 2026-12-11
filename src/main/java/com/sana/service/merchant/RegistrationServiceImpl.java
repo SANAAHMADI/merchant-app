@@ -1,10 +1,11 @@
 package com.sana.service.merchant;
 
 import com.sana.datasource.merchant.RegistrationDataSource;
-import com.sana.dto.RegistrationRequestDto;
+import com.sana.dto.merchant.RegistrationRequestDto;
 import com.sana.enums.merchant.Status;
 import com.sana.exception.mechant.GeneralExceptionHandler;
 import com.sana.model.merchant.Registration;
+import com.sana.util.CsvIdGenerator;
 
 import java.util.List;
 

@@ -1,5 +1,5 @@
 
-package com.sana.dto;
+package com.sana.dto.merchant;
 
 import jakarta.validation.constraints.NotBlank;
 

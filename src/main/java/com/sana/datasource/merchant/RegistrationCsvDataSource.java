@@ -18,13 +18,14 @@ import com.opencsv.CSVWriter;
 
 public class RegistrationCsvDataSource implements RegistrationDataSource{
 
+    private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
+
     private final String filePath;
+
 
     public RegistrationCsvDataSource(String filePath) {
         this.filePath = filePath;
     }
-
-    private static final String[] HEADERS = {"id", "merchantName", "ownerName", "approved"};
 
     @Override
     public void save(Registration registration) {

@@ -1,6 +1,6 @@
 package com.sana.service.merchant;
 
-import com.sana.dto.RegistrationRequestDto;
+import com.sana.dto.merchant.RegistrationRequestDto;
 import com.sana.enums.merchant.Status;
 import com.sana.model.merchant.Registration;
 

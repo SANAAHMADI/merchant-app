@@ -1,5 +1,5 @@
 
-package com.sana.service.merchant;
+package com.sana.util;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
