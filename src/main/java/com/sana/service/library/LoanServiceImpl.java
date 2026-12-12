@@ -4,7 +4,7 @@ import com.sana.datasource.library.BookRepository;
 import com.sana.datasource.library.LoanRepository;
 import com.sana.datasource.library.MemberRepository;
 import com.sana.dto.library.loan.LoanResponseDto;
-import com.sana.exception.library.LibraryException;
+import com.sana.exception.library.LibraryExceptionHandler.LibraryException;
 import com.sana.model.library.Loan;
 import com.sana.util.LibraryIdGenerator;
 

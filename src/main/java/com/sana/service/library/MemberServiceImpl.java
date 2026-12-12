@@ -5,7 +5,7 @@ import com.sana.datasource.library.MemberRepository;
 import com.sana.dto.library.member.MemberCreateRequestDto;
 import com.sana.dto.library.member.MemberResponseDto;
 import com.sana.dto.library.member.MemberUpdateRequestDto;
-import com.sana.exception.library.LibraryException;
+import com.sana.exception.library.LibraryExceptionHandler.LibraryException;
 import com.sana.model.library.Member;
 import com.sana.util.LibraryIdGenerator;
 

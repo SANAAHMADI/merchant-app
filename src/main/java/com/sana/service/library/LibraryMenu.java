@@ -8,9 +8,9 @@ import com.sana.dto.library.loan.LoanResponseDto;
 import com.sana.dto.library.member.MemberResponseDto;
 import com.sana.dto.library.member.MemberUpdateRequestDto;
 import com.sana.dto.library.member.MemberCreateRequestDto;
-import com.sana.exception.library.InvalidBookException;
-import com.sana.exception.library.LibraryException;
+import com.sana.exception.library.LibraryExceptionHandler.LibraryException;
 import com.sana.exception.library.LibraryExceptionHandler;
+import com.sana.exception.library.LibraryExceptionHandler.InvalidBookException;
 
 
 import java.util.List;

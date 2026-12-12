@@ -99,12 +99,10 @@ public class CsvBookRepository implements BookRepository {
             return Optional.empty();
         }
 
-        String normalizedIsbn = isbn.replaceAll("[-\\s]", "");
-
         return findAll().stream()
                 .filter(book -> book.getIsbn()
                         .replaceAll("[-\\s]", "")
-                        .equalsIgnoreCase(normalizedIsbn))
+                        .equalsIgnoreCase(isbn))
                 .findFirst();
     }
 

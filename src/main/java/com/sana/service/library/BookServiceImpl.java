@@ -4,14 +4,14 @@ package com.sana.service.library;
 import com.sana.dto.library.book.BookCreateRequestDto;
 import com.sana.dto.library.book.BookResponseDto;
 import com.sana.dto.library.book.BookUpdateRequestDto;
-import com.sana.exception.library.BookNotFoundException;
-import com.sana.exception.library.DuplicateIsbnException;
-import com.sana.exception.library.InvalidBookException;
+import com.sana.exception.library.LibraryExceptionHandler;
+import com.sana.exception.library.LibraryExceptionHandler.BookNotFoundException;
+import com.sana.exception.library.LibraryExceptionHandler.DuplicateIsbnException;
+import com.sana.exception.library.LibraryExceptionHandler.InvalidBookException;
 import com.sana.model.library.Book;
 import com.sana.datasource.library.BookRepository;
 import com.sana.util.LibraryIdGenerator;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class BookServiceImpl implements BookService {
@@ -19,12 +19,16 @@ public class BookServiceImpl implements BookService {
     private final BookRepository bookRepository;
     private final LibraryIdGenerator idGenerator;
 
+    private final LibraryExceptionHandler exceptionHandler;
+
     public BookServiceImpl(
             BookRepository bookRepository,
-            LibraryIdGenerator idGenerator) {
+            LibraryIdGenerator idGenerator,
+            LibraryExceptionHandler exceptionHandler) {
 
         this.bookRepository = bookRepository;
         this.idGenerator = idGenerator;
+        this.exceptionHandler = exceptionHandler;
     }
 
     @Override
@@ -32,10 +36,10 @@ public class BookServiceImpl implements BookService {
 
         validateBook(request);
 
-        String normalizedIsbn = normalizeIsbn(request.getIsbn());
+        String stringIsbn = request.getIsbn();
 
-        if (bookRepository.findByIsbn(normalizedIsbn).isPresent()) {
-            throw new DuplicateIsbnException(normalizedIsbn);
+        if (bookRepository.findByIsbn(stringIsbn).isPresent()) {
+            throw new DuplicateIsbnException(stringIsbn);
         }
 
         Long id = idGenerator.nextId();
@@ -44,7 +48,7 @@ public class BookServiceImpl implements BookService {
                 id,
                 request.getTitle().trim(),
                 request.getAuthor().trim(),
-                normalizedIsbn,
+                stringIsbn,
                 request.getPublicationYear()
         );
 
@@ -65,48 +69,17 @@ public class BookServiceImpl implements BookService {
             throw new InvalidBookException("Book request cannot be null.");
         }
 
-        if (request.getTitle() == null || request.getTitle().isBlank()) {
-            throw new InvalidBookException("Title cannot be empty.");
-        }
+        exceptionHandler.validateRequiredField(request.getTitle(), "Title");
+        exceptionHandler.validateLength(request.getTitle(), 150, "Title");
 
-        if (request.getTitle().trim().length() > 150) {
-            throw new InvalidBookException("Title cannot exceed 150 characters.");
-        }
+        exceptionHandler.validateRequiredField(request.getAuthor(), "Author");
+        exceptionHandler.validateLength(request.getAuthor(), 100, "Author");
 
-        if (request.getAuthor() == null || request.getAuthor().isBlank()) {
-            throw new InvalidBookException("Author cannot be empty.");
-        }
+        exceptionHandler.validateIsbn(request.getIsbn());
 
-        if (request.getAuthor().trim().length() > 100) {
-            throw new InvalidBookException("Author cannot exceed 100 characters.");
-        }
-
-        String isbn = normalizeIsbn(request.getIsbn());
-
-        if (!isValidIsbn(isbn)) {
-            throw new InvalidBookException("Invalid ISBN format.");
-        }
-
-        int currentYear = LocalDate.now().getYear();
-
-        if (request.getPublicationYear() <= 0 ||
-                request.getPublicationYear() > currentYear) {
-            throw new InvalidBookException(
-                    "Publication year cannot be in the future."
-            );
-        }
+        exceptionHandler.validatePublicationYear(request.getPublicationYear());
     }
 
-    private String normalizeIsbn(String isbn) {
-
-        if (isbn == null) {
-            return "";
-        }
-
-        return isbn.replace("-", "")
-                .replace(" ", "")
-                .toUpperCase();
-    }
 
     private boolean isValidIsbn(String isbn) {
         return isbn != null && isbn.matches("\\d{10}");
@@ -130,14 +103,12 @@ public class BookServiceImpl implements BookService {
     @Override
     public void validateIsbnForRegistration(String isbn) {
 
-        String normalizedIsbn = normalizeIsbn(isbn);
-
-        if (!isValidIsbn(normalizedIsbn)) {
+        if (!isValidIsbn(isbn)) {
             throw new InvalidBookException("Invalid ISBN format.");
         }
 
-        if (bookRepository.findByIsbn(normalizedIsbn).isPresent()) {
-            throw new DuplicateIsbnException(normalizedIsbn);
+        if (bookRepository.findByIsbn(isbn).isPresent()) {
+            throw new DuplicateIsbnException(isbn);
         }
     }
 
@@ -160,38 +131,19 @@ public class BookServiceImpl implements BookService {
 
     private void validateBookUpdate(BookUpdateRequestDto request) {
 
-        if (request.getTitle() == null || request.getTitle().isBlank()) {
-            throw new InvalidBookException("Book title cannot be empty.");
+        if (request == null) {
+            throw new InvalidBookException("Book request cannot be null.");
         }
 
-        if (request.getTitle().trim().length() > 150) {
-            throw new InvalidBookException("Book title cannot exceed 150 characters.");
-        }
+        exceptionHandler.validateRequiredField(request.getTitle(), "Book title");
+        exceptionHandler.validateLength(request.getTitle(), 150, "Book title");
 
-        if (request.getAuthor() == null || request.getAuthor().isBlank()) {
-            throw new InvalidBookException("Author name cannot be empty.");
-        }
+        exceptionHandler.validateRequiredField(request.getAuthor(), "Author");
+        exceptionHandler.validateLength(request.getAuthor(), 100, "Author");
 
-        if (request.getAuthor().trim().length() > 100) {
-            throw new InvalidBookException("Author name cannot exceed 100 characters.");
-        }
+        exceptionHandler.validateIsbn(request.getIsbn());
 
-        if (request.getIsbn() == null || request.getIsbn().isBlank()) {
-            throw new InvalidBookException("ISBN cannot be empty.");
-        }
-
-        String normalizedIsbn = normalizeIsbn(request.getIsbn());
-
-        if (!isValidIsbn(normalizedIsbn)) {
-            throw new InvalidBookException("Invalid ISBN format.");
-        }
-
-        int currentYear = java.time.Year.now().getValue();
-
-        if (request.getPublicationYear() < 1 ||
-                request.getPublicationYear() > currentYear) {
-            throw new InvalidBookException("Invalid publication year.");
-        }
+        exceptionHandler.validatePublicationYear(request.getPublicationYear());
     }
 
     @Override
@@ -209,20 +161,20 @@ public class BookServiceImpl implements BookService {
         validateBookUpdate(request);
 
         // Check duplicate ISBN
-        String normalizedIsbn = normalizeIsbn(request.getIsbn());
+        String stringIsbn = request.getIsbn();
 
-        boolean duplicateIsbn = bookRepository.findByIsbn(normalizedIsbn)
+        boolean duplicateIsbn = bookRepository.findByIsbn(stringIsbn)
                 .filter(existingBook -> !existingBook.getId().equals(book.getId()))
                 .isPresent();
 
         if (duplicateIsbn) {
-            throw new DuplicateIsbnException(normalizedIsbn);
+            throw new DuplicateIsbnException(stringIsbn);
         }
 
         // Update book information
         book.setTitle(request.getTitle().trim());
         book.setAuthor(request.getAuthor().trim());
-        book.setIsbn(normalizedIsbn);
+        book.setIsbn(stringIsbn);
         book.setPublicationYear(request.getPublicationYear());
 
         bookRepository.update(book);

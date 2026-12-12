@@ -46,6 +46,9 @@ public class LibraryApp {
         LibraryIdGenerator memberIdGenerator;
         LibraryIdGenerator loanIdGenerator;
 
+        LibraryExceptionHandler exceptionHandler =
+                new LibraryExceptionHandler();
+
         if (choice == 1) {
 
             bookRepository = new InMemoryBookRepository();
@@ -107,10 +110,15 @@ public class LibraryApp {
         }
 
         BookService bookService = new BookServiceImpl(
-                bookRepository, bookIdGenerator);
+                bookRepository,
+                bookIdGenerator,
+                exceptionHandler
+        );
 
         MemberService memberService = new MemberServiceImpl(
-                memberRepository, memberIdGenerator);
+                memberRepository,
+                memberIdGenerator
+        );
 
         LoanService loanService = new LoanServiceImpl(
                 loanRepository,
@@ -118,9 +126,6 @@ public class LibraryApp {
                 memberRepository,
                 loanIdGenerator
         );
-
-        LibraryExceptionHandler exceptionHandler =
-                new LibraryExceptionHandler();
 
         LibraryMenu libraryMenu = new LibraryMenu(
                 bookService,
