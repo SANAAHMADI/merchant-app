@@ -14,6 +14,7 @@ import com.sana.datasource.library.csv.CsvMemberRepository;
 import com.sana.datasource.library.csv.CsvLoanRepository;
 
 import com.sana.exception.library.LibraryExceptionHandler;
+
 import com.sana.model.library.Book;
 import com.sana.model.library.Member;
 import com.sana.model.library.Loan;
@@ -21,6 +22,8 @@ import com.sana.model.library.Loan;
 import com.sana.service.library.*;
 import com.sana.util.LibraryIdGenerator;
 
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Scanner;
 
@@ -30,13 +33,28 @@ public class LibraryApp {
 
         Scanner scanner = new Scanner(System.in);
 
-        System.out.println("=== SELECT DATA SOURCE ===");
-        System.out.println("1. In-Memory");
-        System.out.println("2. CSV");
-        System.out.print("Choose an option: ");
+        int choice;
 
-        int choice = scanner.nextInt();
-        scanner.nextLine();
+        do {
+            System.out.println("\n=== SELECT DATA SOURCE ===");
+            System.out.println("1. In-Memory");
+            System.out.println("2. CSV");
+            System.out.print("Choose an option: ");
+
+            while (!scanner.hasNextInt()) {
+                System.out.println("Invalid input! Please enter 1 or 2.");
+                scanner.nextLine();
+                System.out.print("Choose an option: ");
+            }
+
+            choice = scanner.nextInt();
+            scanner.nextLine();
+
+            if (choice != 1 && choice != 2) {
+                System.out.println("Invalid data source selection! Try again.");
+            }
+
+        } while (choice != 1 && choice != 2);
 
         BookRepository bookRepository;
         MemberRepository memberRepository;
@@ -59,54 +77,73 @@ public class LibraryApp {
             memberIdGenerator = new LibraryIdGenerator(1);
             loanIdGenerator = new LibraryIdGenerator(1);
 
-        } else if (choice == 2) {
+        }
 
-            System.out.print("Enter CSV directory path: ");
-            String csvPath = scanner.nextLine().trim();
+        else {
 
             Path directory;
 
-            try {
-                directory = Path.of(csvPath);
+            while (true) {
 
-                if (!java.nio.file.Files.exists(directory)
-                        || !java.nio.file.Files.isDirectory(directory)
-                        || !java.nio.file.Files.isWritable(directory)) {
+                System.out.print("Enter CSV directory path: ");
+                String csvPath = scanner.nextLine().trim();
 
-                    System.out.println("Invalid directory path!");
-                    return;
+                try {
+
+                    directory = Path.of(csvPath);
+
+                    if (Files.exists(directory)
+                            && Files.isDirectory(directory)
+                            && Files.isWritable(directory)) {
+
+                        break;
+                    }
+
+                    System.out.println(
+                            "Invalid directory path! Please try again."
+                    );
+
+                } catch (InvalidPathException e) {
+
+                    System.out.println(
+                            "Invalid directory path! Please try again."
+                    );
                 }
-
-            } catch (java.nio.file.InvalidPathException e) {
-                System.out.println("Invalid directory path!");
-                return;
             }
 
-            bookRepository = new CsvBookRepository(csvPath);
-            memberRepository = new CsvMemberRepository(csvPath);
-            loanRepository = new CsvLoanRepository(csvPath);
+            bookRepository = new CsvBookRepository(directory.toString());
+            memberRepository = new CsvMemberRepository(directory.toString());
+            loanRepository = new CsvLoanRepository(directory.toString());
 
             long nextBookId = bookRepository.findAll().stream()
-                    .mapToLong(Book::getId).max().orElse(0L) + 1;
+                    .mapToLong(Book::getId)
+                    .max()
+                    .orElse(0L) + 1;
 
             long nextMemberId = memberRepository.findAll().stream()
-                    .mapToLong(Member::getId).max().orElse(0L) + 1;
+                    .mapToLong(Member::getId)
+                    .max()
+                    .orElse(0L) + 1;
 
             long nextLoanId = loanRepository.findAll().stream()
-                    .mapToLong(Loan::getId).max().orElse(0L) + 1;
+                    .mapToLong(Loan::getId)
+                    .max()
+                    .orElse(0L) + 1;
 
             bookIdGenerator = new LibraryIdGenerator(
-                    nextBookId, directory.resolve("book-sequence.txt"));
+                    nextBookId,
+                    directory.resolve("book-sequence.txt")
+            );
 
             memberIdGenerator = new LibraryIdGenerator(
-                    nextMemberId, directory.resolve("member-sequence.txt"));
+                    nextMemberId,
+                    directory.resolve("member-sequence.txt")
+            );
 
             loanIdGenerator = new LibraryIdGenerator(
-                    nextLoanId, directory.resolve("loan-sequence.txt"));
-
-        } else {
-            System.out.println("Invalid data source selection.");
-            return;
+                    nextLoanId,
+                    directory.resolve("loan-sequence.txt")
+            );
         }
 
         BookService bookService = new BookServiceImpl(
