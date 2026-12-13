@@ -10,16 +10,19 @@ public class LoanResponseDto {
     @NotNull
     private final Long id;
 
+    @NotNull
     private final Long bookId;
 
+    @NotNull
     private final Long memberId;
 
+    @NotNull
     private final LocalDate borrowDate;
 
     @Nullable
     private final LocalDate returnDate;
 
-    public LoanResponseDto(@NotNull Long id, Long bookId, Long memberId,
+    public LoanResponseDto(@NotNull Long id,@NotNull Long bookId,@NotNull Long memberId,@NotNull
                            LocalDate borrowDate, @Nullable LocalDate returnDate) {
         this.id = id;
         this.bookId = bookId;
@@ -32,15 +35,15 @@ public class LoanResponseDto {
         return id;
     }
 
-    public Long getBookId() {
+    @NotNull public Long getBookId() {
         return bookId;
     }
 
-    public Long getMemberId() {
+    @NotNull public Long getMemberId() {
         return memberId;
     }
 
-    public LocalDate getBorrowDate() {
+    @NotNull public LocalDate getBorrowDate() {
         return borrowDate;
     }
 
