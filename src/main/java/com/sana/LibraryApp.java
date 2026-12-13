@@ -33,28 +33,24 @@ public class LibraryApp {
 
         Scanner scanner = new Scanner(System.in);
 
-        int choice;
+        int dataSourceChoice = 0;
 
         do {
-            System.out.println("\n=== SELECT DATA SOURCE ===");
+            System.out.println("=== SELECT DATA SOURCE ===");
             System.out.println("1. In-Memory");
             System.out.println("2. CSV");
             System.out.print("Choose an option: ");
 
-            while (!scanner.hasNextInt()) {
+            String input = scanner.nextLine().trim();
+
+            if (input.isEmpty() || (!input.equals("1") && !input.equals("2"))) {
                 System.out.println("Invalid input! Please enter 1 or 2.");
-                scanner.nextLine();
-                System.out.print("Choose an option: ");
+                continue;
             }
 
-            choice = scanner.nextInt();
-            scanner.nextLine();
+            dataSourceChoice = Integer.parseInt(input);
 
-            if (choice != 1 && choice != 2) {
-                System.out.println("Invalid data source selection! Try again.");
-            }
-
-        } while (choice != 1 && choice != 2);
+        } while (dataSourceChoice != 1 && dataSourceChoice != 2);
 
         BookRepository bookRepository;
         MemberRepository memberRepository;
@@ -67,7 +63,7 @@ public class LibraryApp {
         LibraryExceptionHandler exceptionHandler =
                 new LibraryExceptionHandler();
 
-        if (choice == 1) {
+        if (dataSourceChoice == 1) {
 
             bookRepository = new InMemoryBookRepository();
             memberRepository = new InMemoryMemberRepository();
