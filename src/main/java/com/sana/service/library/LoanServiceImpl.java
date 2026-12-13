@@ -33,19 +33,16 @@ public class LoanServiceImpl implements LoanService {
     @Override
     public LoanResponseDto borrowBook(Long bookId, Long memberId) {
 
-        // Check if book exists
         bookRepository.findById(bookId)
                 .orElseThrow(() ->
                         new LibraryException("Book not found with ID: " + bookId)
                 );
 
-        // Check if member exists
         memberRepository.findById(memberId)
                 .orElseThrow(() ->
                         new LibraryException("Member not found with ID: " + memberId)
                 );
 
-        // Check if book is already borrowed
         if (loanRepository.findActiveLoanByBookId(bookId).isPresent()) {
             throw new LibraryException("Book is already borrowed.");
         }
@@ -73,21 +70,17 @@ public class LoanServiceImpl implements LoanService {
     @Override
     public LoanResponseDto returnBook(Long loanId) {
 
-        // Find loan by ID
         Loan loan = loanRepository.findById(loanId)
                 .orElseThrow(() ->
                         new LibraryException("Loan not found with ID: " + loanId)
                 );
 
-        // Check if loan is already returned
         if (loan.getReturnDate() != null) {
             throw new LibraryException("This loan has already been returned.");
         }
 
-        // Set return date
         loan.setReturnDate(LocalDate.now());
 
-        // Update loan
         loanRepository.update(loan);
 
         return new LoanResponseDto(
