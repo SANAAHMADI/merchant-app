@@ -1,10 +1,19 @@
 package com.sana.dto.library.member;
 
+import jakarta.validation.constraints.NotNull;
+
 public class MemberUpdateRequestDto{
 
+    @NotNull
     private final Long id;
+
+    @NotNull
     private final String name;
+
+    @NotNull
     private final String family;
+
+    @NotNull
     private final int age;
 
     public MemberUpdateRequestDto(

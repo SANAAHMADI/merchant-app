@@ -1,17 +1,26 @@
 package com.sana.dto.library.loan;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.time.LocalDate;
 
 public class LoanResponseDto {
 
+    @NotNull
     private final Long id;
+
     private final Long bookId;
+
     private final Long memberId;
+
     private final LocalDate borrowDate;
+
+    @Nullable
     private final LocalDate returnDate;
 
-    public LoanResponseDto(Long id, Long bookId, Long memberId,
-                           LocalDate borrowDate, LocalDate returnDate) {
+    public LoanResponseDto(@NotNull Long id, Long bookId, Long memberId,
+                           LocalDate borrowDate, @Nullable LocalDate returnDate) {
         this.id = id;
         this.bookId = bookId;
         this.memberId = memberId;
@@ -19,7 +28,7 @@ public class LoanResponseDto {
         this.returnDate = returnDate;
     }
 
-    public Long getId() {
+    @NotNull public Long getId() {
         return id;
     }
 
@@ -35,7 +44,7 @@ public class LoanResponseDto {
         return borrowDate;
     }
 
-    public LocalDate getReturnDate() {
+    public @Nullable LocalDate getReturnDate() {
         return returnDate;
     }
 }

@@ -47,7 +47,6 @@ public class LoanServiceImpl implements LoanService {
             throw new LibraryException("Book is already borrowed.");
         }
 
-        // Create new loan
         Loan loan = new Loan(
                 idGenerator.nextId(),
                 bookId,

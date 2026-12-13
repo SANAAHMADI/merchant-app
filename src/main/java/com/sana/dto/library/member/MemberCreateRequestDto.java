@@ -1,9 +1,16 @@
 package com.sana.dto.library.member;
 
+import jakarta.validation.constraints.NotNull;
+
 public class MemberCreateRequestDto {
 
+    @NotNull
     private final String name;
+
+    @NotNull
     private final String family;
+
+    @NotNull
     private final int age;
 
     public MemberCreateRequestDto(

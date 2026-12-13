@@ -1,11 +1,22 @@
 package com.sana.dto.library.book;
 
+import jakarta.validation.constraints.NotNull;
+
 public class BookUpdateRequestDto {
 
+    @NotNull
     private final Long id;
+
+    @NotNull
     private final String title;
+
+    @NotNull
     private final String author;
+
+    @NotNull
     private final String isbn;
+
+    @NotNull
     private final int publicationYear;
 
     public BookUpdateRequestDto(
